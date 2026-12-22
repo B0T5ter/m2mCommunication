@@ -1,7 +1,7 @@
 import requests
 import time
 
-URL = "http://10.1.1.246:8000/odbierz"
+URL = "http://10.1.1.199:8000/odbierz"
 
 while True:
     payload = {
