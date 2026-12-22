@@ -8,7 +8,16 @@ class DaneZVM(BaseModel):
     cpu_usage: float
     status: str
 
-@app.post("/odbierz")
-def odbierz_dane(dane: DaneZVM):
-    print(f"Otrzymano z {dane.host}: CPU {dane.cpu_usage}%, status: {dane.status}")
+
+@app.post("/enroll")
+def enroll():
+    pass
+
+@app.post("/data")
+def data(data: DaneZVM):
+    print(f"Otrzymano z {data.host}: CPU {data.cpu_usage}%, status: {data.status}")
     return {"wiadomosc": "Dane odebrane poprawnie"}
+
+@app.post('/renew')
+def renew():
+    pass
