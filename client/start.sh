@@ -1,7 +1,11 @@
 #!/bin/bash
-
 set -e
 
-python3 -m pip install requests
+# Tworzy venv, jeśli jeszcze nie istnieje
+if [ ! -d "venv" ]; then
+    python3 -m venv venv
+fi
 
-python3 client.py
+# Instaluje bibliotekę i uruchamia skrypt z użyciem venv
+./venv/bin/pip install requests
+./venv/bin/python server.py
