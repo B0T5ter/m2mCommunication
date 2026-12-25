@@ -69,19 +69,24 @@ def enroll() -> bool:
     token = token_file.read_text(encoding="utf-8").strip()
     csr_pem = generate_key_and_csr(client_key)
 
-    response = requests.post(
-        ENROLL_URL,
-        json={
-            "device_id": DEVICE_ID,
-            "token": token,
-            "csr_pem": csr_pem,
-        },
-        verify=str(ca_cert),
-        timeout=10,
-    )
-    response.raise_for_status()
+    try:
+        response = requests.post(
+            ENROLL_URL,
+            json={
+                "device_id": DEVICE_ID,
+                "token": token,
+                "csr_pem": csr_pem,
+            },
+            verify=str(ca_cert),
+            timeout=10,
+        )
+        response.raise_for_status()
+        client_cert.write_text(response.json()["certificate_pem"], encoding="utf-8")
+    except requests.exceptions.RequestException as exc:
+        client_key.unlink(missing_ok=True)
+        print(f"Rejestracja nieudana: {exc}")
+        return False
 
-    client_cert.write_text(response.json()["certificate_pem"], encoding="utf-8")
     token_file.unlink(missing_ok=True)
     print(f"Zarejestrowano urządzenie: {DEVICE_ID}")
     return True
@@ -92,6 +97,7 @@ def main():
         if not enroll():
             time.sleep(5)
 
+    print("test na boga")
     response = requests.post(
         DATA_URL,
         json=payload,
