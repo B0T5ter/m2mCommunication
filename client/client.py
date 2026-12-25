@@ -81,7 +81,26 @@ def enroll() -> bool:
             timeout=10,
         )
         response.raise_for_status()
-        client_cert.write_text(response.json()["certificate_pem"], encoding="utf-8")
+        try:
+            response_data = response.json()
+        except requests.exceptions.JSONDecodeError:
+            print(f"Rejestracja nieudana: serwer zwrócił niepoprawny JSON ({response.status_code})")
+            client_key.unlink(missing_ok=True)
+            return False
+
+        certificate_pem = (
+            response_data.get("certificate_pem")
+            if isinstance(response_data, dict)
+            else None
+        )
+        if not certificate_pem:
+            print(
+                "Rejestracja nieudana:"
+                f" status={response.status_code}, odpowiedź={response_data!r}"
+            )
+            client_key.unlink(missing_ok=True)
+            return False
+        client_cert.write_text(certificate_pem, encoding="utf-8")
     except requests.exceptions.RequestException as exc:
         client_key.unlink(missing_ok=True)
         print(f"Rejestracja nieudana: {exc}")

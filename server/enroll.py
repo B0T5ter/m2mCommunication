@@ -1,4 +1,5 @@
 import hashlib
+import json
 import secrets
 import subprocess
 import tempfile
@@ -15,10 +16,20 @@ def send_enrollment(
     plain_token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(plain_token.encode("utf-8")).hexdigest()
 
-    ### Dodać do bazy danych ###
-
     print(f"[INFO] Token (plain): {plain_token}")
     print(f"[INFO] Token (hash):  {token_hash}")
+
+    token_store = Path("certs/enrollment_tokens.json")
+    tokens = {}
+    if token_store.is_file():
+        tokens = json.loads(token_store.read_text(encoding="utf-8"))
+    tokens[token_hash] = {
+        "used": False,
+        "device_id": None,
+    }
+    temporary_store = token_store.with_suffix(".json.tmp")
+    temporary_store.write_text(json.dumps(tokens, indent=2), encoding="utf-8")
+    temporary_store.replace(token_store)
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as tmp:
         tmp.write(plain_token)
