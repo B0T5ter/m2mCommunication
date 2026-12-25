@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.py[cod]
+
+# Private keys must never be committed.
+*.key

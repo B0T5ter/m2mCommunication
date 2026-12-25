@@ -1,12 +1,8 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+
+from models import DaneZVM
 
 app = FastAPI()
-
-class DaneZVM(BaseModel):
-    host: str
-    cpu_usage: float
-    status: str
 
 
 @app.post("/enroll")
